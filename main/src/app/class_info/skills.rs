@@ -292,10 +292,10 @@ pub fn skills(props: &SkillProps) -> Html {
                                                         <option value="None" selected={skill.properties.hp_back.is_none()}>{"-"}</option>
                                                         <option value="AP1" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::AP1)}>{"AP"}</option>
                                                         <option value="SP1" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::SP1)}>{"SP"}</option>
-                                                        <option value="AP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::AP2)}>{"AP * Range"}</option>
-                                                        <option value="SP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::SP2)}>{"SP * Range"}</option>
+                                                        <option value="AP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::AP2)}>{"AP w/Range"}</option>
+                                                        <option value="SP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::SP2)}>{"SP w/Range"}</option>
                                                         <option value="APSP1" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::APSP1)}>{"AP + SP"}</option>
-                                                        <option value="APSP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::APSP2)}>{"AP + SP * Range"}</option>
+                                                        <option value="APSP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::APSP2)}>{"AP + SP w/Range"}</option>
                                                         <option value="cHPm" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::cHPm)}>{"Max HP"}</option>
                                                         <option value="intHP" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::intHP)}>{"Current HP"}</option>
                                                         <option value="intMP" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::intMP)}>{"Current MP"}</option>
