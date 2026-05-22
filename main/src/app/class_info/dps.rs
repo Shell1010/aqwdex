@@ -97,8 +97,8 @@ pub fn dps_calculator(props: &DpsProps) -> Html {
             if let Some(add_crit) = skill.properties.add_crit {
                 crit += add_crit;
             }
-
-            if let Some(val) = skill.properties.mana_back {
+      
+            if let Some(_val) = skill.properties.mana_back {
                 
             }
 
@@ -110,7 +110,7 @@ pub fn dps_calculator(props: &DpsProps) -> Html {
     
             if skill.target == Target::Yourself {
                 player_dmg = avg_raw;
-                (enemy_dmg, player_dmg) // Negative value translates to healing mathematically
+                (enemy_dmg, player_dmg)
             } else {
                 let e_mod = enemy_incoming_modifier(&skill.damage_type, enemy);
                 enemy_dmg = avg_raw;

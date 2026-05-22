@@ -211,9 +211,9 @@ pub enum StackingFormula {
 }
 #[derive(Debug, Copy, Clone, Serialize, Deserialize, PartialEq)]
 pub struct StackingFunction {
-    stack_limit: u32,
-    stacks: u32,
-    formula: StackingFormula
+    pub stack_limit: u32,
+    pub stacks: u32,
+    pub formula: StackingFormula
 }
 
 
@@ -236,7 +236,7 @@ impl Skill {
             crit = true;
         }
     
-        let mut stacking_mod = 0.0;
+        let mut stacking_mod = 1.0;
         if let Some(stacking) = &self.properties.stacking {
             match stacking.formula {
                 StackingFormula::Weird => {

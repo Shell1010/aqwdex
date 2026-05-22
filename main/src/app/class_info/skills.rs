@@ -2,7 +2,7 @@ use std::str::FromStr;
 use yew::prelude::*;
 use crate::app::class_info::class::{ClassSettings, enemy_incoming_modifier};
 use crate::app::class_info::passive::{CustomPassive, TargetType, OperationType};
-use backend::damage::{DamageSource, Skill, Type, Target};
+use backend::damage::{DamageSource, Skill, Type, Target, ForceResult, StackingFormula, StackingFunction};
 
 #[derive(Properties, PartialEq)]
 pub struct SkillProps {
@@ -214,6 +214,150 @@ pub fn skills(props: &SkillProps) -> Html {
                                             }>{"[+] Effect"}</button>
                                         </td>
                                     </tr>
+                                    // ... (Main skill <tr> ends here)
+                                    
+                                    // --- NEW PROPERTIES SUB-ROW ---
+                                    // --- SEAMLESS PROPERTIES SUB-ROW ---
+                                    <tr class="skill-props-row">
+                                        <td colspan="10" style="padding: 0 8px 8px 16px; border-top: none;">
+                                            <div style="display: flex; gap: 16px; align-items: center; font-size: var(--fs-xs); color: var(--text-muted);">
+                                                <span style="color: var(--accent);">{"↳ Props:"}</span>
+                                    
+                                                <span style="display: flex; align-items: center; gap: 4px;">
+                                                    <span>{"Force"}</span>
+                                                    <select class="table-input" style="width: auto;" onchange={
+                                                        let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                        Callback::from(move |e: Event| {
+                                                            let mut s = s;
+                                                            let val = e.target_unchecked_into::<web_sys::HtmlInputElement>().value();
+                                                            s.properties.force_result = match val.as_str() {
+                                                                "Hit" => Some(ForceResult::Hit), "Crit" => Some(ForceResult::Crit), _ => None,
+                                                            };
+                                                            up.emit((i, s, p.clone(), is_crit));
+                                                        })
+                                                    }>
+                                                        <option value="None" selected={skill.properties.force_result.is_none()}>{"-"}</option>
+                                                        <option value="Hit" selected={skill.properties.force_result == Some(ForceResult::Hit)}>{"Hit"}</option>
+                                                        <option value="Crit" selected={skill.properties.force_result == Some(ForceResult::Crit)}>{"Crit"}</option>
+                                                    </select>
+                                                </span>
+                                    
+                                                <span style="display: flex; align-items: center; gap: 4px;">
+                                                    <span>{"+Crit%"}</span>
+                                                    <input type="number" class="table-input" style="width: 45px;" 
+                                                        value={skill.properties.add_crit.map(|v| v.to_string()).unwrap_or_default()}
+                                                        oninput={
+                                                            let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                            Callback::from(move |e: InputEvent| {
+                                                                let mut s = s;
+                                                                s.properties.add_crit = e.target_unchecked_into::<web_sys::HtmlInputElement>().value().parse::<f32>().ok();
+                                                                up.emit((i, s, p.clone(), is_crit));
+                                                            })
+                                                        }
+                                                    />
+                                                </span>
+                                    
+                                                <span style="display: flex; align-items: center; gap: 4px;">
+                                                    <span>{"MP Back"}</span>
+                                                    <input type="number" class="table-input" style="width: 45px;" 
+                                                        value={skill.properties.mana_back.map(|v| v.to_string()).unwrap_or_default()}
+                                                        oninput={
+                                                            let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                            Callback::from(move |e: InputEvent| {
+                                                                let mut s = s;
+                                                                s.properties.mana_back = e.target_unchecked_into::<web_sys::HtmlInputElement>().value().parse::<u32>().ok();
+                                                                up.emit((i, s, p.clone(), is_crit));
+                                                            })
+                                                        }
+                                                    />
+                                                </span>
+                                    
+                                                <span style="display: flex; align-items: center; gap: 4px;">
+                                                    <span>{"HP Back"}</span>
+                                                    <select class="table-input" style="width: auto;" onchange={
+                                                        let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                        Callback::from(move |e: Event| {
+                                                            let mut s = s;
+                                                            let val = e.target_unchecked_into::<web_sys::HtmlInputElement>().value();
+                                                            s.properties.hp_back = DamageSource::from_str(&val).ok();
+                                                            up.emit((i, s, p.clone(), is_crit));
+                                                        })
+                                                    }>
+                                                        
+                                                        <option value="None" selected={skill.properties.hp_back.is_none()}>{"-"}</option>
+                                                        <option value="AP1" selected={skill.properties.hp_back == Some(DamageSource::AP1)}>{"AP"}</option>
+                                                        <option value="SP1" selected={skill.properties.hp_back == Some(DamageSource::SP1)}>{"SP"}</option>
+                                                        <option value="AP2" selected={skill.properties.hp_back == Some(DamageSource::AP2)}>{"AP * Range"}</option>
+                                                        <option value="SP2" selected={skill.properties.hp_back == Some(DamageSource::SP2)}>{"SP * Range"}</option>
+                                                        <option value="APSP1" selected={skill.properties.hp_back == Some(DamageSource::APSP1)}>{"AP + SP"}</option>
+                                                        <option value="APSP2" selected={skill.properties.hp_back == Some(DamageSource::APSP2)}>{"AP + SP * Range"}</option>
+                                                        <option value="cHPm" selected={skill.properties.hp_back == Some(DamageSource::cHPm)}>{"Max HP"}</option>
+                                                        <option value="intHP" selected={skill.properties.hp_back == Some(DamageSource::intHP)}>{"Current HP"}</option>
+                                                        <option value="intMP" selected={skill.properties.hp_back == Some(DamageSource::intMP)}>{"Current MP"}</option>
+                                                    </select>
+                                                </span>
+                                    
+                                                <span style="display: flex; align-items: center; gap: 4px; border-left: 1px solid var(--border-color); padding-left: 16px;">
+                                                    <span>{"Stacking"}</span>
+                                                    <input type="checkbox" checked={skill.properties.stacking.is_some()}
+                                                        onclick={
+                                                            let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                            Callback::from(move |e: MouseEvent| {
+                                                                let mut s = s;
+                                                                let checked = e.target_unchecked_into::<web_sys::HtmlInputElement>().checked();
+                                                                s.properties.stacking = if checked { Some(StackingFunction { stack_limit: 1, stacks: 0, formula: StackingFormula::Normal }) } else { None };
+                                                                up.emit((i, s, p.clone(), is_crit));
+                                                            })
+                                                        }
+                                                    />
+                                                </span>
+                                    
+                                                { if let Some(st) = skill.properties.stacking {
+                                                    html! {
+                                                        <>
+                                                            <span style="display: flex; align-items: center; gap: 4px;">
+                                                                <span>{"Limit"}</span>
+                                                                <input type="number" class="table-input" style="width: 40px;" value={st.stack_limit.to_string()}
+                                                                    oninput={
+                                                                        let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                                        Callback::from(move |e: InputEvent| {
+                                                                            let mut s = s;
+                                                                            if let Some(mut stack) = s.properties.stacking {
+                                                                                stack.stack_limit = e.target_unchecked_into::<web_sys::HtmlInputElement>().value().parse().unwrap_or(1);
+                                                                                s.properties.stacking = Some(stack);
+                                                                                up.emit((i, s, p.clone(), is_crit));
+                                                                            }
+                                                                        })
+                                                                    }
+                                                                />
+                                                            </span>
+                                                            
+                                                            <span style="display: flex; align-items: center; gap: 4px;">
+                                                                <span>{"Formula"}</span>
+                                                                <select class="table-input" style="width: auto;" onchange={
+                                                                    let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                                    Callback::from(move |e: Event| {
+                                                                        let mut s = s;
+                                                                        if let Some(mut stack) = s.properties.stacking {
+                                                                            let val = e.target_unchecked_into::<web_sys::HtmlInputElement>().value();
+                                                                            stack.formula = if val == "Weird" { StackingFormula::Weird } else { StackingFormula::Normal };
+                                                                            s.properties.stacking = Some(stack);
+                                                                            up.emit((i, s, p.clone(), is_crit));
+                                                                        }
+                                                                    })
+                                                                }>
+                                                                    <option value="Normal" selected={st.formula == StackingFormula::Normal}>{"Normal"}</option>
+                                                                    <option value="Weird" selected={st.formula == StackingFormula::Weird}>{"Weird"}</option>
+                                                                </select>
+                                                            </span>
+                                                        </>
+                                                    }
+                                                } else { html! {} }}
+                                    
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
 
 
                                     { for passives.iter().enumerate().map(|(p_idx, current_passive)| {
