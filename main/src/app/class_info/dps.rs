@@ -102,8 +102,8 @@ pub fn dps_calculator(props: &DpsProps) -> Html {
                 
             }
 
-            if let Some(func) = skill.properties.hp_back {
-                player_dmg -= -func.compute(&settings.weapon, secondary);
+            if let Some(hpback) = skill.properties.hp_back {
+                player_dmg -= hpback.func.compute(&settings.weapon, secondary) * hpback.coef;
             }
             let dmg_non_crit = skill.compute(&settings.weapon, secondary, false);
             let avg_raw = dmg_non_crit * (1.0 + crit * (secondary.crit_mod / 100.0));

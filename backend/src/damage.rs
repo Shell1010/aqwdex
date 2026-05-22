@@ -196,11 +196,17 @@ pub enum ForceResult {
 }
 
 #[derive(Debug, Copy, Clone, Serialize, Deserialize, PartialEq)]
+pub struct HpBack {
+    pub func: DamageSource,
+    pub coef: f32
+}
+
+#[derive(Debug, Copy, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Properties {
     pub force_result: Option<ForceResult>,
     pub add_crit: Option<f32>,
     pub mana_back: Option<u32>,
-    pub hp_back: Option<DamageSource>,
+    pub hp_back: Option<HpBack>,
     pub stacking: Option<StackingFunction>
 }
 

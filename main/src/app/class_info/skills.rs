@@ -2,7 +2,7 @@ use std::str::FromStr;
 use yew::prelude::*;
 use crate::app::class_info::class::{ClassSettings, enemy_incoming_modifier};
 use crate::app::class_info::passive::{CustomPassive, TargetType, OperationType};
-use backend::damage::{DamageSource, Skill, Type, Target, ForceResult, StackingFormula, StackingFunction};
+use backend::damage::{DamageSource, Skill, Type, Target, ForceResult, StackingFormula, StackingFunction, HpBack};
 
 #[derive(Properties, PartialEq)]
 pub struct SkillProps {
@@ -279,22 +279,50 @@ pub fn skills(props: &SkillProps) -> Html {
                                                         Callback::from(move |e: Event| {
                                                             let mut s = s;
                                                             let val = e.target_unchecked_into::<web_sys::HtmlInputElement>().value();
-                                                            s.properties.hp_back = DamageSource::from_str(&val).ok();
+                                                            if val == "None" {
+                                                                s.properties.hp_back = None;
+                                                            } else if let Ok(func) = DamageSource::from_str(&val) {
+                                                                // Keep the current coef if switching functions, otherwise default to 1.0
+                                                                let coef = s.properties.hp_back.map(|h| h.coef).unwrap_or(1.0);
+                                                                s.properties.hp_back = Some(HpBack { func, coef });
+                                                            }
                                                             up.emit((i, s, p.clone(), is_crit));
                                                         })
                                                     }>
-                                                        
                                                         <option value="None" selected={skill.properties.hp_back.is_none()}>{"-"}</option>
-                                                        <option value="AP1" selected={skill.properties.hp_back == Some(DamageSource::AP1)}>{"AP"}</option>
-                                                        <option value="SP1" selected={skill.properties.hp_back == Some(DamageSource::SP1)}>{"SP"}</option>
-                                                        <option value="AP2" selected={skill.properties.hp_back == Some(DamageSource::AP2)}>{"AP * Range"}</option>
-                                                        <option value="SP2" selected={skill.properties.hp_back == Some(DamageSource::SP2)}>{"SP * Range"}</option>
-                                                        <option value="APSP1" selected={skill.properties.hp_back == Some(DamageSource::APSP1)}>{"AP + SP"}</option>
-                                                        <option value="APSP2" selected={skill.properties.hp_back == Some(DamageSource::APSP2)}>{"AP + SP * Range"}</option>
-                                                        <option value="cHPm" selected={skill.properties.hp_back == Some(DamageSource::cHPm)}>{"Max HP"}</option>
-                                                        <option value="intHP" selected={skill.properties.hp_back == Some(DamageSource::intHP)}>{"Current HP"}</option>
-                                                        <option value="intMP" selected={skill.properties.hp_back == Some(DamageSource::intMP)}>{"Current MP"}</option>
+                                                        <option value="AP1" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::AP1)}>{"AP"}</option>
+                                                        <option value="SP1" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::SP1)}>{"SP"}</option>
+                                                        <option value="AP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::AP2)}>{"AP * Range"}</option>
+                                                        <option value="SP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::SP2)}>{"SP * Range"}</option>
+                                                        <option value="APSP1" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::APSP1)}>{"AP + SP"}</option>
+                                                        <option value="APSP2" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::APSP2)}>{"AP + SP * Range"}</option>
+                                                        <option value="cHPm" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::cHPm)}>{"Max HP"}</option>
+                                                        <option value="intHP" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::intHP)}>{"Current HP"}</option>
+                                                        <option value="intMP" selected={skill.properties.hp_back.map(|h| h.func) == Some(DamageSource::intMP)}>{"Current MP"}</option>
                                                     </select>
+                                                
+                                                    // Coefficient Input (Only visible if an HP Back function is selected)
+                                                    { if let Some(hp_b) = skill.properties.hp_back {
+                                                        html! {
+                                                            <>
+                                                                <span style="color: var(--text-muted);">{"x"}</span>
+                                                                <input type="number" step="0.01" class="table-input" style="width: 45px;"
+                                                                    value={hp_b.coef.to_string()}
+                                                                    oninput={
+                                                                        let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                                        Callback::from(move |e: InputEvent| {
+                                                                            let mut s = s;
+                                                                            if let Some(mut hb) = s.properties.hp_back {
+                                                                                hb.coef = e.target_unchecked_into::<web_sys::HtmlInputElement>().value().parse().unwrap_or(0.0);
+                                                                                s.properties.hp_back = Some(hb);
+                                                                                up.emit((i, s, p.clone(), is_crit));
+                                                                            }
+                                                                        })
+                                                                    }
+                                                                />
+                                                            </>
+                                                        }
+                                                    } else { html! {} }}
                                                 </span>
                                     
                                                 <span style="display: flex; align-items: center; gap: 4px; border-left: 1px solid var(--border-color); padding-left: 16px;">
