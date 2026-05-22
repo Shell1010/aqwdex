@@ -333,7 +333,7 @@ pub fn skills(props: &SkillProps) -> Html {
                                                             Callback::from(move |e: MouseEvent| {
                                                                 let mut s = s;
                                                                 let checked = e.target_unchecked_into::<web_sys::HtmlInputElement>().checked();
-                                                                s.properties.stacking = if checked { Some(StackingFunction { stack_limit: 1, stacks: 0, formula: StackingFormula::Normal }) } else { None };
+                                                                s.properties.stacking = if checked { Some(StackingFunction { stack_limit: 1, stacks: 0, formula: StackingFormula::Normal, target: 0 }) } else { None };
                                                                 up.emit((i, s, p.clone(), is_crit));
                                                             })
                                                         }
@@ -376,6 +376,28 @@ pub fn skills(props: &SkillProps) -> Html {
                                                                 }>
                                                                     <option value="Normal" selected={st.formula == StackingFormula::Normal}>{"Normal"}</option>
                                                                     <option value="Weird" selected={st.formula == StackingFormula::Weird}>{"Weird"}</option>
+                                                                </select>
+                                                            </span>
+
+                                                            <span style="display: flex; align-items: center; gap: 4px;">
+                                                                <span>{"Target"}</span>
+                                                                <select class="table-input" style="width: auto;" onchange={
+                                                                    let s = skill; let p = passives.clone(); let up = up_cb.clone();
+                                                                    Callback::from(move |e: Event| {
+                                                                        let mut s = s;
+                                                                        if let Some(mut stack) = s.properties.stacking {
+                                                                            let val = e.target_unchecked_into::<web_sys::HtmlInputElement>().value();
+                                                                            stack.target = val.parse().unwrap_or(0);
+                                                                            s.properties.stacking = Some(stack);
+                                                                            up.emit((i, s, p.clone(), is_crit));
+                                                                        }
+                                                                    })
+                                                                }>
+                                                                    <option value="0" selected={st.target == 0}>{"Skill 1"}</option>
+                                                                    <option value="1" selected={st.target == 1}>{"Skill 2"}</option>
+                                                                    <option value="2" selected={st.target == 2}>{"Skill 3"}</option>
+                                                                    <option value="3" selected={st.target == 3}>{"Skill 4"}</option>
+                                                                    <option value="4" selected={st.target == 4}>{"Skill 5"}</option>
                                                                 </select>
                                                             </span>
                                                         </>

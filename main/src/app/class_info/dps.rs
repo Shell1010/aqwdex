@@ -1,7 +1,7 @@
 use yew::prelude::*;
 use crate::app::class_info::class::{ClassSettings, calculate_secondary_changes, calculate_primary_changes, calculate_enemy_changes, enemy_incoming_modifier};
 use crate::app::class_info::passive::{CustomPassive, TargetType};
-use backend::{damage::Target, enemy::EnemySecondaryStats};
+use backend::{damage::{Target, ForceResult}, enemy::EnemySecondaryStats};
 
 #[derive(Clone, PartialEq)]
 pub enum RotationAction {
@@ -89,13 +89,23 @@ pub fn dps_calculator(props: &DpsProps) -> Html {
         };
 
         // Calculates raw average damage for a specific skill (Crit + Non-Crit weighted)
-        let compute_avg_dmg = |s_idx: usize, secondary: &backend::player::SecondaryStats, enemy: &EnemySecondaryStats| -> (f32, f32) {
-            let (skill, _, _) = &settings.skills[s_idx];
+        let compute_avg_dmg = |s_idx: usize, secondary: &backend::player::SecondaryStats, enemy: &EnemySecondaryStats, counts: [i32; 5]| -> (f32, f32) {
+            let (mut skill, _, _) = settings.skills[s_idx];
             let mut player_dmg = 0.0;
             let mut enemy_dmg = 0.0;
             let mut crit = (secondary.crit_chance / 100.0).clamp(0.0, 1.0);
             if let Some(add_crit) = skill.properties.add_crit {
                 crit += add_crit;
+            }
+            if let Some(result) = skill.properties.force_result {
+                match result {
+                    ForceResult::Hit => {
+                        crit = 0.0;
+                    }
+                    ForceResult::Crit => {
+                        crit = 1.0;
+                    }
+                }
             }
       
             if let Some(_val) = skill.properties.mana_back {
@@ -105,15 +115,22 @@ pub fn dps_calculator(props: &DpsProps) -> Html {
             if let Some(hpback) = skill.properties.hp_back {
                 player_dmg -= hpback.func.compute(&settings.weapon, secondary) * hpback.coef;
             }
+
+            // come back to this forgot
+            if let Some(mut stacking) = skill.properties.stacking {
+                let cross_ref_casts = (counts)[stacking.target];
+                stacking.stacks += (cross_ref_casts.min(stacking.stack_limit as i32)) as u32;
+                skill.properties.stacking = Some(stacking);
+            }
             let dmg_non_crit = skill.compute(&settings.weapon, secondary, false);
             let avg_raw = dmg_non_crit * (1.0 + crit * (secondary.crit_mod / 100.0));
     
             if skill.target == Target::Yourself {
-                player_dmg = avg_raw;
+                player_dmg += avg_raw;
                 (enemy_dmg, player_dmg)
             } else {
                 let e_mod = enemy_incoming_modifier(&skill.damage_type, enemy);
-                enemy_dmg = avg_raw;
+                enemy_dmg += avg_raw;
                 (enemy_dmg * e_mod, player_dmg)
             }
         };
@@ -209,7 +226,7 @@ pub fn dps_calculator(props: &DpsProps) -> Html {
             // Phase D: Execute Rotation Action
             // 
             if *is_auto_attack && time == next_aa_time {
-                let (e_dmg, p_dmg) = compute_avg_dmg(0, &current_secondary, &current_enemy);
+                let (e_dmg, p_dmg) = compute_avg_dmg(0, &current_secondary, &current_enemy, cast_counts);
                 total_dmg += e_dmg;
                 
                 // Apply damage to enemy and check death condition
@@ -232,7 +249,7 @@ pub fn dps_calculator(props: &DpsProps) -> Html {
                 if rot_wait_until <= time {
                     if let RotationAction::Skill(s_idx) = rotation[rotation_idx] {
                         if !(s_idx == 0 && *is_auto_attack) && time >= cd_ready_at[s_idx] && (s_idx == 0 || time >= gcd_ready_at) {
-                            let (e_dmg, p_dmg) = compute_avg_dmg(s_idx, &current_secondary, &current_enemy);
+                            let (e_dmg, p_dmg) = compute_avg_dmg(s_idx, &current_secondary, &current_enemy, cast_counts);
                             total_dmg += e_dmg;
 
                             running_enemy_hp -= e_dmg as i32;

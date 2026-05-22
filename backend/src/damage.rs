@@ -219,6 +219,7 @@ pub enum StackingFormula {
 pub struct StackingFunction {
     pub stack_limit: u32,
     pub stacks: u32,
+    pub target: usize,
     pub formula: StackingFormula
 }
 
