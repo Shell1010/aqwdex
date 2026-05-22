@@ -748,3 +748,118 @@ hr {
         opacity: 0.04;
     }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Glossary Sliding Panel (info.rs)                                           */
+/* ─────────────────────────────────────────────────────────────────────────── */
+.glossary-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 1020px;
+    height: 100vh;
+    background-color: var(--bg-base);
+    border-left: 1px solid var(--border-color);
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.7);
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    z-index: 9999;
+}
+
+/* On hover anywhere on the panel (or its handle), slide out */
+.glossary-panel:hover {
+    transform: translateX(0);
+    border-left-color: var(--accent);
+}
+
+/* The Handle that peeks out on the edge of the screen */
+.glossary-handle {
+    position: absolute;
+    top: 50%;
+    left: -28px; /* Controls how much sticks out */
+    transform: translateY(-50%);
+    width: 28px;
+    height: 140px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-right: none;
+    border-radius: 5px 0 0 5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 3px;
+    font-size: var(--fs-xs);
+    font-weight: bold;
+    cursor: help;
+    transition: color 0.3s, border-color 0.3s, background-color 0.3s;
+}
+
+.glossary-panel:hover .glossary-handle {
+    border-color: var(--accent);
+    color: var(--accent);
+    background-color: var(--bg-panel);
+    box-shadow: -2px 0 8px var(--accent-glow);
+}
+
+/* Inner Layout */
+.glossary-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 15px;
+}
+
+.glossary-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border-color);
+    margin-bottom: 12px;
+}
+
+.glossary-nav button.active {
+    background-color: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.glossary-body {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-right: 8px;
+    font-size: var(--fs-sm);
+    color: var(--text-main);
+}
+
+.glossary-body h4 {
+    margin-top: 18px;
+    font-size: var(--fs-sm);
+    color: var(--green);
+}
+
+.glossary-body h4:first-child {
+    margin-top: 0;
+}
+
+.glossary-body p {
+    margin: 6px 0;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+/* Math / Formula styling */
+.formula-block {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-left: 2px solid var(--accent);
+    padding: 8px;
+    border-radius: 2px;
+    margin: 8px 0;
+    color: var(--text-main);
+    font-family: var(--font-terminal);
+    font-size: var(--fs-xs);
+}
