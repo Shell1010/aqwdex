@@ -118,6 +118,9 @@ fn mechanics_tab() -> Html {
 
             <h4>{"HP / MP Back"}</h4>
             <p>{"The HP Back property is meant to simulate lifesteal (gain HP back after hitting an enemy). Again, because we're not following AQW's spaghetti coding style, we attribute lifesteal to the property of a skill, not its function. As a result, it's much more modifiable. MP Back is much more niche, and only applies to some specific classes in-game, it just gives you back mana based on the value."}</p>
+
+            <h4>{"+Crit %"}</h4>
+            <p>{"When this skill is used, it has additional crit modifier. Only some very specific classes have this effect, for example Not a Mod."}</p>
         </>
     }
 }
