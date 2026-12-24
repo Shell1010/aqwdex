@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "bash scripts/install.sh",
-  "buildCommand": "export PATH=\"$HOME/.cargo/bin:$PATH\" && cd main && ../trunk build --release --public-url /",
+  "buildCommand": "bash scripts/build.sh",
   "outputDirectory": "main/dist"
 }
