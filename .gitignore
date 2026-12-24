@@ -1,3 +1,4 @@
 /target
 sync.sh
-dist//trunk
+dist/
+/trunk
