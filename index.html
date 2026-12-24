@@ -10,13 +10,13 @@
     <meta name="theme-color" content="#58a6ff">
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://aqwhub.com/aqwdex" />
+    <meta property="og:url" content="https://aqwdex.aqwhub.com" />
     <meta property="og:title" content="AQWDex | Build Calculator" />
     <meta property="og:description" content="Simulate builds and damage." />
     <meta property="og:image" content="https://static.wikia.nocookie.net/evade-nextbot/images/b/b5/Nerd.png" />
 
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://aqwhub.com/aqwdex" />
+    <meta property="twitter:url" content="https://aqwdex.aqwhub.com" />
     <meta property="twitter:title" content="AQWDex | Build Calculator" />
     <meta property="twitter:description" content="Simulate builds and damage." />
     <meta property="twitter:image" content="https://static.wikia.nocookie.net/evade-nextbot/images/b/b5/Nerd.png" />
@@ -24,17 +24,24 @@
     <link rel="icon" href="/aqwdex/favicon-f0a7aa5df312b640.ico" integrity="sha384-BfExMLljwCfPIyKL7eTtPLDmS6AecOuZ5+a/gCL8zG5dCo6ruBg7W1s67K60Nigg"/>
     
     <link rel="stylesheet" href="/aqwdex/style-6873bd46bd31094b.css" integrity="sha384-XpOMqI4/csOoEwiVyTztpWeF/dQWEfLHyOXgQpg12oaLbt5jjKtCBmxKDfVLEcvn"/>
-<link rel="modulepreload" href="/aqwdex/main-476bcfa350116f26.js" crossorigin="anonymous" integrity="sha384-PWcKoO4FeYYOfEokqQNZAiOPysWw6c32EPtYYhksqEDKdaB7LUfFcvAJBgioSPk9"><link rel="preload" href="/aqwdex/main-476bcfa350116f26_bg.wasm" crossorigin="anonymous" integrity="sha384-zwLL9Cn9CoOjste+6J9zRJQJ3fqgLRLwTII8Dqs0ynQq1Tfwy76LFRIRvDSvC24A" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/aqwdex/main-342d5fa08d0fbcc1.js" crossorigin="anonymous" integrity="sha384-7J1348X2LHuZLieIdasxkXA93u+GJCWqVyZZ8fmwu33xQH6K1Qvz0Hxph+sxEkPF"><link rel="preload" href="/aqwdex/main-897ebf627c0a9560_bg.wasm" crossorigin="anonymous" integrity="sha384-wTU6OlQ4D2MOeEnQ7g9AQfrLxIAJpzrMS1gIBna+nE/IsXDhSo5Q9TqdJTbnP1Xf" as="fetch" type="application/wasm"></head>
 <!--ada-->
 <body>
     <div id="root"></div>
 
 <script type="module">
-import init, * as bindings from '/aqwdex/main-476bcfa350116f26.js';
-const wasm = await init({ module_or_path: '/aqwdex/main-476bcfa350116f26_bg.wasm' });
-
+import init, * as bindings from '/aqwdex/main-342d5fa08d0fbcc1.js';
 
 window.wasmBindings = bindings;
+
+let wasm;
+try {
+
+    wasm = await init({ module_or_path: '/aqwdex/main-897ebf627c0a9560_bg.wasm' });
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
 
 
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
