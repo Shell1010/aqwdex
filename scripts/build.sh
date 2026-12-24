@@ -9,7 +9,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 rustup target add wasm32-unknown-unknown
 
 # Download Trunk.
-curl -sSfL https://github.com/trunk-rs/trunk/releases/latest/download/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+curl -sSfL https://github.com/trunk-rs/trunk/releases/latest/download/trunk-x86_64-unknown-linux-musl.tar.gz | tar -xz
 
 # Build the Yew app for the subdomain root.
 cd main
